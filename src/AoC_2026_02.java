@@ -14,10 +14,10 @@ public class AoC_2026_02 {
             e.printStackTrace();
         }
 
-        int steps = 0;
-        ArrayDeque<Character> q = new ArrayDeque(Arrays.asList('r', 'o', 'y', 'g', 'b', 'v'));
+        ArrayDeque<Character> q = new ArrayDeque<>(Arrays.asList('r', 'o', 'y', 'g', 'b', 'v'));
         char tmp = q.peekFirst();
         //Part 1
+        // int steps = 0;
         // for (char c : data.toCharArray()) {
         //     if (c == tmp) {
         //         steps += 6;
@@ -31,25 +31,29 @@ public class AoC_2026_02 {
         // }
 
         //Part 2
-        HashSet<Character> input = new HashSet<>();
+        HashMap<Character, Integer> input = new HashMap<>();
         for (char c : data.toCharArray()) {
-            input.add(c);
-        }
-        while (!input.isEmpty()) {
-            while (input.contains(tmp)) {
-                steps += 6;
-                input.remove(tmp);
-                if (!input.contains(tmp) && !input.isEmpty()) {
-                    System.out.println(tmp + " is gone.");
-                    int iTmp = 6;
-                    do {
-                        q.addFirst(q.removeLast());
-                        iTmp--;
-                    } while (!input.contains(q.peekFirst()));
-                    steps += iTmp;
-                    tmp = q.peekFirst();
-                }
+            if (input.containsKey(c)) {
+                input.put(c, input.get(c) + 1);
+            } else {
+                input.put(c, 1);
             }
+        }
+        int steps = input.containsKey(tmp) ? 6 : 0;
+        while (!input.isEmpty()) {
+            steps += ((input.get(tmp)-1) * 6);
+            System.out.println("Letter: " + tmp + ", Steps: " + steps);
+            input.remove(tmp);
+            if (input.isEmpty()) {
+                break;
+            }
+            int iTmp = 6;
+            do {
+                q.addFirst(q.removeLast());
+                iTmp--;
+            } while (!input.containsKey(q.peekFirst()) && !input.isEmpty());
+            steps += iTmp;
+            tmp = q.peekFirst();
         }
 
         System.out.println(steps);
